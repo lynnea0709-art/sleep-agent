@@ -1,6 +1,9 @@
-# Sleep Agent V0.5
+# Sleep Agent V0.5.1
 
 Local-first personal sleep support PWA. A voluntary, flexible roadmap: five stages, roughly six weeks, no automatic advancement or prescription. This is general self-help support, not a clinically validated CBT-I program or diagnosis.
+
+## V0.5.1
+Updated the progressive muscle relaxation guide with 26 distinct cues; shortened pauses, reduced its background by approximately 7.5 dB, kept ten-minute duration. Other tracks unchanged.
 
 ## V0.5
 Five original prerecorded Mandarin narration MP3s with quiet natural ambience: muscle relaxation and body scan (10 min each), anxiety and natural breathing (5 min each), acceptance (8 min). Timed quiet intervals and gentle fades. Native media playback with Media Session metadata; background playback depends on iOS. Audio is streamed and not guaranteed offline.
