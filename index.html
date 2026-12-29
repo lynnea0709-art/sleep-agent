@@ -13,12 +13,12 @@
 </head>
 <body>
 <main>
-<header id="header"><div class="brand"><img src="icon-192.png" alt="" width="38" height="38"><span>Sleep Agent</span></div><div class="header-actions"><span class="version">V0.4</span><button data-go="settings" class="subtle" aria-label="设置">⚙</button></div></header>
+<header id="header"><div class="brand"><img src="icon-192.png" alt="" width="38" height="38"><span>Sleep Agent</span></div><div class="header-actions"><span class="version">V0.5</span><button data-go="settings" class="subtle" aria-label="设置">⚙</button></div></header>
 <div id="home" class="page">
   <div class="intro"><p class="date" id="date"></p><h1>今晚，安心休息。</h1><p>不用努力睡着，也不用完成任务。</p></div>
   <section class="sleep-brief"><div><span class="eyebrow">最近的睡眠记录</span><h2 id="recentSleep">还没有睡眠记录</h2><p id="homeSync"></p></div><button class="outline" data-go="trend">查看记录 →</button></section>
   <button class="primary wide big-action" data-session="anxiety">☾　我睡不着，有点焦虑</button>
-  <section class="audio-preview"><div class="section-head"><h2>睡前放松</h2><button class="subtle" data-go="relax">全部引导 →</button></div><button class="audio-row" data-session="pmr"><span class="play-icon">▶</span><span><strong>渐进式肌肉放松</strong><small>轻柔收放 · 约 6–8 分钟</small></span></button><button class="audio-row" data-session="scan"><span class="play-icon">▶</span><span><strong>身体扫描</strong><small>从脚到头 · 约 5–6 分钟</small></span></button><button class="audio-row" data-session="breath"><span class="play-icon">▶</span><span><strong>自然呼吸</strong><small>慢慢安静下来 · 约 3 分钟</small></span></button></section>
+  <section class="audio-preview"><div class="section-head"><h2>睡前放松</h2><button class="subtle" data-go="relax">全部引导 →</button></div><button class="audio-row" data-session="pmr"><span class="play-icon">▶</span><span><strong>渐进式肌肉放松</strong><small>轻柔收放 · 10 分钟</small></span></button><button class="audio-row" data-session="scan"><span class="play-icon">▶</span><span><strong>身体扫描</strong><small>从脚到头 · 10 分钟</small></span></button><button class="audio-row" data-session="breath"><span class="play-icon">▶</span><span><strong>自然呼吸</strong><small>慢慢安静下来 · 5 分钟</small></span></button></section>
   <section class="small"><h2>我的改善计划</h2><p id="phaseTitle"></p><p id="phaseHint"></p><button class="subtle" data-go="plan">查看完整计划 →</button></section>
   <section id="optionalFeedback"><details><summary>补充昨夜记录（可选）</summary><label for="energy">今天白天精神如何？</label><select id="energy"><option value="">不记录</option><option>很疲惫</option><option>一般</option><option>良好</option></select><label class="check"><input type="checkbox" id="sleepless"> 确认昨夜整夜未睡</label><button id="saveDay" class="outline">保存反馈</button><p id="dayStatus" role="status"></p></details></section>
   <p id="advice" class="muted"></p><div id="actions" hidden></div>
@@ -26,16 +26,16 @@
 </div>
 <div id="relax" class="page" hidden>
   <div class="intro"><h1>放松一下</h1><p>选一个喜欢的引导，听就好。</p></div>
-  <section><button class="audio-row" data-session="anxiety"><span class="play-icon">▶</span><span><strong>失眠焦虑 · 安心引导</strong><small>不再努力入睡 · 约 3–4 分钟</small></span></button><button class="audio-row" data-session="pmr"><span class="play-icon">▶</span><span><strong>渐进式肌肉放松</strong><small>轻柔收放，疼痛部位只放松 · 约 6–8 分钟</small></span></button><button class="audio-row" data-session="scan"><span class="play-icon">▶</span><span><strong>身体扫描</strong><small>观察身体，无需用力 · 约 5–6 分钟</small></span></button><button class="audio-row" data-session="breath"><span class="play-icon">▶</span><span><strong>自然呼吸</strong><small>不憋气、不强制节奏 · 约 3 分钟</small></span></button></section>
-  <section class="small"><p>所有引导可随时停止，出现不适就跳过。使用系统中文语音，播放时锁屏可能中断，取决于设备。</p><button class="outline" data-go="notes">把想法留给明天</button></section>
+  <section><button class="audio-row" data-session="anxiety"><span class="play-icon">▶</span><span><strong>失眠焦虑 · 安心引导</strong><small>不再努力入睡 · 5 分钟</small></span></button><button class="audio-row" data-session="pmr"><span class="play-icon">▶</span><span><strong>渐进式肌肉放松</strong><small>轻柔收放，疼痛部位只放松 · 10 分钟</small></span></button><button class="audio-row" data-session="scan"><span class="play-icon">▶</span><span><strong>身体扫描</strong><small>观察身体，无需用力 · 10 分钟</small></span></button><button class="audio-row" data-session="breath"><span class="play-icon">▶</span><span><strong>自然呼吸</strong><small>不憋气、不强制节奏 · 5 分钟</small></span></button><button class="audio-row" data-session="acceptance"><span class="play-icon">▶</span><span><strong>接纳式睡眠引导</strong><small>不强求入睡 · 8 分钟</small></span></button></section>
+  <section class="small"><p>所有引导是预录普通话女声配轻柔自然环境音，可随时停止。出现不适请跳过。初次播放需要网络，锁屏收听取决于 iPhone 系统。</p><button class="outline" data-go="notes">把想法留给明天</button></section>
 </div>
 <div id="player" hidden>
   <div class="night-top"><button id="playerBack" class="subtle">← 返回</button><span>放松引导</span></div>
   <div class="player-orb" aria-hidden="true">☾</div>
   <h1 id="playerTitle"></h1><p id="playerCue" aria-live="polite"></p>
-  <div class="player-controls"><button id="playerToggle" class="primary">暂停</button><button id="playerStop" class="outline">结束</button></div>
+  <audio id="trackAudio" preload="none" playsinline></audio><div class="player-controls"><button id="playerToggle" class="primary">暂停</button><button id="playerStop" class="outline">结束</button></div>
   <p id="playerStatus" class="muted small">跟随自己的节奏即可。</p>
-  <details class="small"><summary>查看引导全文</summary><div id="playerScript"></div></details>
+  <details class="small"><summary>查看引导要点</summary><div id="playerScript"></div></details>
 </div>
 <div id="plan" class="page" hidden>
   <div class="intro"><h1>我的改善计划</h1><p>推荐路线约六周，可重叠、延长或暂停。</p></div>

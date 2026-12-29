@@ -42,20 +42,22 @@ breath:{title:'自然呼吸',steps:[
 ['如果感觉头晕、不舒服或更加焦虑，就停止练习，恢复平时的呼吸。练习到此结束。',7]
 ]}
 };
-let active=null,index=0,paused=false,waiting=false,timer=null,utter=null,gen=0,deadline=0,remain=0,lastPage='home';
-const $=id=>document.getElementById(id);
-function cancel(){gen++;clearTimeout(timer);timer=null;utter=null;if('speechSynthesis'in window)window.speechSynthesis.cancel()}
-function stop(){cancel();active=null;paused=false;waiting=false;remain=0}
+
+sessions.acceptance={title:'接纳式睡眠引导',steps:[['允许自己暂时清醒，不需要强迫入睡。',0],['发现自己在努力睡觉时，注意到这个念头，不用与它较劲。',0],['让身体保持舒适，自然呼吸，不检查困意。',0],['困意回来再上床，暂时不困就选择低刺激活动。',0]]};
+const $=id=>document.getElementById(id), media=$('trackAudio');
+const lengths={pmr:'10 分钟',scan:'10 分钟',anxiety:'5 分钟',breath:'5 分钟',acceptance:'8 分钟'};
+let active=null,lastPage='home';
 function status(s){$('playerStatus').textContent=s}
-function guide(i){if(!active||paused)return;const parts=active.steps;if(i>=parts.length){cancel();paused=true;index=parts.length;$('playerToggle').textContent='再听一次';status('引导已结束，可以安静休息。');return}index=i;waiting=false;const [text,seconds]=parts[i];$('playerCue').textContent=text;status('正在引导 · 可以闭眼听');if(!('speechSynthesis'in window)||!('SpeechSynthesisUtterance'in window)){paused=true;status('本设备不能播放系统语音，可以查看下方引导全文。');$('playerToggle').textContent='尝试播放';return}const ticket=++gen;const u=new SpeechSynthesisUtterance(text);utter=u;u.lang='zh-CN';u.rate=.78;u.volume=.7;const v=speechSynthesis.getVoices().find(v=>v.lang==='zh-CN'&&v.localService)||speechSynthesis.getVoices().find(v=>v.lang.startsWith('zh'));if(v)u.voice=v;u.onend=()=>{if(ticket!==gen||paused||!active)return;utter=null;wait(seconds)};u.onerror=()=>{if(ticket!==gen||!active)return;paused=true;$('playerToggle').textContent='继续播放';status('系统语音未能播放，可再次尝试，或查看全文。')};speechSynthesis.speak(u)}
-function wait(seconds){if(!active||paused)return;waiting=true;remain=seconds*1000;deadline=Date.now()+remain;status('安静片刻，不需要做任何事。');const ticket=++gen;timer=setTimeout(()=>{if(ticket===gen&&!paused&&active){waiting=false;guide(index+1)}},remain)}
-function pause(){if(!active)return;if(waiting)remain=Math.max(0,deadline-Date.now());cancel();paused=true;$('playerToggle').textContent='继续播放';status('已暂停')}
-function resume(){if(!active)return;paused=false;$('playerToggle').textContent='暂停';if(index>=active.steps.length){index=0;waiting=false}if(waiting){wait(remain/1000)}else guide(index)}
-function open(key,autoplay=false){stop();active=sessions[key];if(!active)return;index=0;lastPage=typeof current==='string'?current:'home';document.querySelectorAll('.page').forEach(e=>e.hidden=true);$('night').hidden=true;$('nav').hidden=true;$('header').hidden=true;document.body.classList.remove('night-mode');document.body.classList.add('player-mode');$('player').hidden=false;$('playerTitle').textContent=active.title;$('playerCue').textContent='准备好后，开始播放。';$('playerScript').replaceChildren();active.steps.forEach(([text])=>{const p=document.createElement('p');p.textContent=text;$('playerScript').append(p)});window.scrollTo(0,0);paused=true;waiting=false;$('playerToggle').textContent='开始播放';status('使用系统中文朗读；播放时锁屏可能暂停。');if(autoplay)resume()}
+function stop(){active=null;media.pause();media.removeAttribute('src');media.load();if('mediaSession' in navigator){try{navigator.mediaSession.metadata=null;navigator.mediaSession.playbackState='none'}catch{}}}
+async function play(){if(!active)return;try{await media.play()}catch{status('暂时无法播放，请检查网络后点击开始。');$('playerToggle').textContent='开始播放'}}
+function open(key,autoplay=false){stop();const s=sessions[key];if(!s)return;active=key;lastPage=typeof current==='string'?current:'home';document.querySelectorAll('.page').forEach(e=>e.hidden=true);$('night').hidden=true;$('nav').hidden=true;$('header').hidden=true;document.body.classList.remove('night-mode');document.body.classList.add('player-mode');$('player').hidden=false;$('playerTitle').textContent=s.title;$('playerCue').textContent='温柔女声 · 自然环境声 · '+lengths[key];$('playerScript').replaceChildren();s.steps.forEach(([text])=>{const p=document.createElement('p');p.textContent=text;$('playerScript').append(p)});media.src='audio/'+key+'.mp3';$('playerToggle').textContent='开始播放';status('准备好后，轻轻闭上眼睛。');window.scrollTo(0,0);if('mediaSession'in navigator){try{navigator.mediaSession.metadata=new MediaMetadata({title:s.title,artist:'Sleep Agent',artwork:[{src:new URL('icon-512.png',location.href).href,sizes:'512x512',type:'image/png'}]});navigator.mediaSession.setActionHandler('play',()=>play());navigator.mediaSession.setActionHandler('pause',()=>media.pause());navigator.mediaSession.setActionHandler('stop',()=>leave())}catch{}}if(autoplay)play()}
 function leave(){stop();$('player').hidden=true;document.body.classList.remove('player-mode');tab(lastPage)}
+media.addEventListener('playing',()=>{if(!active)return;$('playerToggle').textContent='暂停';status('正在播放 · 安静片刻');if('mediaSession'in navigator)try{navigator.mediaSession.playbackState='playing'}catch{}});
+media.addEventListener('pause',()=>{if(!active)return;$('playerToggle').textContent=media.ended?'再听一次':'继续播放';status(media.ended?'引导已结束，可以安静休息。':'已暂停');if('mediaSession'in navigator)try{navigator.mediaSession.playbackState='paused'}catch{}});
+media.addEventListener('ended',()=>{if(!active)return;$('playerToggle').textContent='再听一次';status('引导已结束，可以安静休息。')});
+media.addEventListener('error',()=>{if(!active)return;status('音频暂时加载失败，请检查网络后重试。');$('playerToggle').textContent='重新播放'});
+$('playerToggle').onclick=()=>{if(media.paused){if(media.ended)media.currentTime=0;play()}else media.pause()};$('playerBack').onclick=leave;$('playerStop').onclick=leave;
 document.querySelectorAll('[data-session]').forEach(b=>b.onclick=()=>open(b.dataset.session,true));
-$('playerToggle').onclick=()=>paused?resume():pause();$('playerBack').onclick=leave;$('playerStop').onclick=leave;
 g.SleepRelax={sessions,open,stop};
 if(location.hash==='#night'){history.replaceState(null,'',location.pathname+location.search);open('anxiety')}
-if('speechSynthesis'in window)speechSynthesis.getVoices();
 })(globalThis);
