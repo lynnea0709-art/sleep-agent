@@ -1,6 +1,9 @@
-# Sleep Agent V0.3
+# Sleep Agent V0.4
 
 Local-first personal sleep support PWA. A voluntary, flexible roadmap: five stages, roughly six weeks, no automatic advancement or prescription. This is general self-help support, not a clinically validated CBT-I program or diagnosis.
+
+## V0.4
+Three main tabs: Today, Relax, Records. Four timed, original Chinese relaxation scripts rendered by the device speech synthesis; no prerecorded audio files. Lock screen/background speech may pause; test on iPhone. Progressive relaxation uses gentle contraction only where comfortable, skips neck contraction and painful areas. See [VA progressive relaxation guidance](https://www.va.gov/WHOLEHEALTH/veteran-handouts/docs/ProgressMuscleRelax__Final508_11-13-2018.pdf). The sync button launches a user-configured existing Shortcut; data transfer and automation still require configuration and testing.
 
 ## Use
 Open the deployed HTTPS site on iPhone Safari, then add to the home screen. Existing browser data uses the same localStorage key as V0.2. The plan starts locally on first launch. Choose the current phase, optional weekly difficulty/focus, and skip daily actions freely.
