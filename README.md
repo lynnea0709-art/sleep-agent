@@ -1,19 +1,20 @@
-# Sleep Agent V0.1
-个人使用原型，不是医疗器械或完整 CBT-I 治疗。无需 API、账号或安装 npm 依赖。
+# Sleep Agent V0.3
 
-## Windows 试用
-解压后双击 index.html，或在目录运行 `python -m http.server 8000` 后在电脑浏览器打开 http://localhost:8000。后者需要 Python。iPhone 安装 PWA 需要 HTTPS 托管（或可信安全环境）；本包没有部署到公网。Safari 打开托管地址后通过分享菜单添加到主屏幕。
+Local-first personal sleep support PWA. A voluntary, flexible roadmap: five stages, roughly six weeks, no automatic advancement or prescription. This is general self-help support, not a clinically validated CBT-I program or diagnosis.
 
-## 导入
-现有快捷指令最后的字典输出可复制为文本，在设置中粘贴导入；也可保存为 JSON/TXT 文件后选择文件。支持 samples 为换行分隔 JSON 字符串或数组。默认 UTC+08:00，旅行需核对。未实现自动传输或锁屏定时采集。
+## Use
+Open the deployed HTTPS site on iPhone Safari, then add to the home screen. Existing browser data uses the same localStorage key as V0.2. The plan starts locally on first launch. Choose the current phase, optional weekly difficulty/focus, and skip daily actions freely.
 
-## 数据与限制
-使用 localStorage 而非原 PRD 的 IndexedDB，以减少原型复杂度。导出备份暂未提供恢复界面。无数据不判定失眠。重叠睡眠片段取并集，睡眠与清醒冲突排除，零时长忽略。按本地中午划分夜间归属；跨中午片段按开始时间归属，午睡暂未独立分类。设备来源为空时无法可靠判断设备优先级。分钟精度无法恢复秒数。周报只计算有记录的日期，不保证完整夜间覆盖。
+- Trends: 7/14/28 days, averages over effective recorded days only, missing data and confirmed sleeplessness distinguished; conflicts excluded. Naps are not separated, and records may be incomplete.
+- Assistant: one-tap night guidance, optional OS speech, typed or system dictation notes with categories and resume points.
+- Settings: manual JSON import, links for Shortcuts, selectable reminder times, backup export and restore. The app cannot schedule iOS background tasks; use Shortcuts personal automations. Health access, device unlock, storage differences and notification behavior require device testing.
+- Backups contain potentially sensitive health information. Store privately. No private data or credentials are bundled. No third-party telemetry or model API is called. URL fragment sync avoids ordinary server transmission but fragments may briefly exist in device history, logs or clipboard; don't share payload links.
 
-夜间模式、思维卸载、简短建议均为本地固定规则；没有 AI 对话、自动通知、临床验证或自动睡眠限制。反复通宵建议专业睡眠门诊评估。系统听写可用于输入，是否联网由系统决定。
+## Sync from existing Shortcut
+Use the existing outer dictionary as text, Base64 encode without line breaks, URL encode, append to the app URL plus `#sync=`, open URL. Test with synthetic data first and confirm installed PWA and Safari share the intended records. Use recent 1–2 days if payload is large. Manual transfer is a fallback.
 
-## 测试
-`node test.js`（需 Node.js）运行核心算法测试。尚未完成 iPhone/Safari 真机测试。无需提供个人睡眠数据进行测试。
+## Safety
+No automated sleep restriction, diagnosis, drugs, or required bedtime. Recurrent sleepless nights or daytime impairment warrant professional care; avoid drowsy driving. General principles based on [NHLBI insomnia treatment](https://www.nhlbi.nih.gov/health/insomnia/treatment) and [AASM behavioral treatments guideline 2021](https://pmc.ncbi.nlm.nih.gov/articles/PMC7853203/). This app does not deliver full CBT-I.
 
-## V0.2 增量
-新增 URL fragment Base64 同步入口、同步状态、夜间及思维卸载直达入口、PWA PNG 图标和缓存升级。旧版 localStorage 键保留，同一 origin 下可延续记录。详见 安装说明.md；上方 V0.1 说明中的手动导入仍可作为备用。尚未部署，未验证 iPhone 自动化或主屏幕存储共享。核心算法及同步解析通过 Node 测试，未进行浏览器端到端测试。
+## Deployment
+Static site, no backend, package manager or paid API required. Deploy to the existing GitHub Pages root. The new service worker version updates offline assets; close and reopen the installed app, and refresh online if the old version persists.

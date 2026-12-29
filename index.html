@@ -1,1 +1,65 @@
-<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#182323"><meta name="apple-mobile-web-app-capable" content="yes"><link rel="apple-touch-icon" href="icon-192.png"><link rel="manifest" href="manifest.json"><title>Sleep Agent</title><style> *{box-sizing:border-box}body{background:#182323;color:#e0e5df;font:16px/1.65 system-ui;margin:0}main{max-width:650px;margin:auto;padding:24px}h1{font-size:30px}h2{font-size:20px}section{background:#243332;border-radius:18px;padding:20px;margin:16px 0}button,input,textarea,select{font:inherit;border-radius:10px;padding:12px;border:1px solid #60756e;background:#344844;color:#fff;max-width:100%}button{cursor:pointer;margin:5px 0}textarea{width:100%;min-height:100px}small,p{color:#c2cdc5}nav{display:flex;gap:8px;flex-wrap:wrap} [hidden]{display:none!important} .night{background:#111918} .night section{background:#192321} .night nav,.night header{display:none} pre{white-space:pre-wrap}label{display:block;margin:10px 0}</style><main><header><small>LOCAL FIRST · V0.2</small><h1>Sleep Agent</h1><nav><button data-tab="home">今天</button><button data-tab="trend">趋势</button><button data-tab="notes">思维卸载</button><button data-tab="settings">设置</button></nav></header><div id="home" class="tab"><section><h2>今晚，不必努力入睡</h2><p>有困意再上床。若清醒且烦躁，离开床，到昏暗舒适的地方休息，困了再回来。</p><button id="nightBtn">睡不着 · 进入夜间模式</button></section><section><h2>今日建议</h2><div id="advice"></div><label>白天精神（可选） <select id="energy"><option value="">未记录</option><option>很疲惫</option><option>一般</option><option>良好</option></select></label><label><input type="checkbox" id="sleepless"> 确认昨夜整夜未睡</label><button id="saveDay">保存反馈</button></section></div><div id="trend" class="tab" hidden><section><h2>最近七天 · 睡眠趋势</h2><div id="report"></div><small>设备估算，不等于临床测量。缺失不等于失眠；不计算未经确认的卧床时间或睡眠效率。</small></section></div><div id="notes" class="tab" hidden><section><h2>把事情留到明天</h2><p>使用键盘麦克风听写即可。无需今晚解决。</p><textarea id="note" placeholder="明天继续的事…"></textarea><button id="saveNote">保存并结束</button><div id="noteList"></div></section></div><div id="settings" class="tab" hidden><section><h2>快捷指令同步</h2><p id="syncStatus">尚未同步</p><button id="copySync">复制同步入口</button><button id="copyNight">复制夜间入口</button><p>快捷指令配置见安装说明。同步需要打开应用，锁屏自动运行尚未验证。</p><h2>导入 Apple Health</h2><p>支持已验证的快捷指令 samples 文本格式，也支持 JSON 数组。数据只保存在本浏览器。</p><textarea id="raw" placeholder="粘贴快捷指令输出"></textarea><input id="file" type="file" accept=".json,.txt,application/json,text/plain"><button id="import">导入</button><p id="status" role="status"></p><label>原始日期时区偏移 <select id="zone"><option value="+08:00">UTC+08:00</option><option value="+09:00">UTC+09:00</option><option value="+00:00">UTC+00:00</option></select></label><small>无时区的记录按此设置解释；旅行时请核对。</small></section><section><h2>数据管理</h2><button id="backup">导出本地备份</button><button id="clear">清除全部本地数据</button><p>无账号、无云端、无大模型调用。浏览器清理数据可能导致记录丢失。</p></section></div><div id="night" hidden><section><h2>现在不需要完成任何任务</h2><p id="nightText">如果在床上清醒且烦躁，可以起身，在昏暗环境中做安静的事情，困了再回来。</p><button data-night="不用解决这些想法。可以把它们留给明天。">脑子停不下来</button><button data-night="自然呼吸，放松下颌和肩膀。不必用力，也不必追求立刻入睡。">身体紧张</button><button data-night="不必检查时间或预测明天。等困意自然出现。">担心睡不着</button><button id="exitNight">关闭夜间模式</button></section></div></main><script src="core.js"></script><script src="sync.js"></script><script src="app.js"></script></html>
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#14211f">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="referrer" content="no-referrer">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="manifest" href="manifest.json">
+<link rel="stylesheet" href="style.css">
+<title>Sleep Agent</title>
+</head>
+<body>
+<main>
+<header id="header"><div class="brand"><img src="icon-192.png" alt="" width="38" height="38"><span>Sleep Agent</span></div><span class="version">V0.3</span></header>
+<div id="home" class="page">
+  <div class="intro"><p class="date" id="date"></p><h1>今晚，慢慢来。</h1><p>休息不是一个必须完成的任务。</p></div>
+  <section class="hero"><div><span class="eyebrow">我的改善计划</span><h2 id="phaseTitle"></h2><p id="phaseHint"></p><button class="subtle" data-go="plan">查看总体计划 →</button></div><div class="moon" aria-hidden="true">☾</div></section>
+  <button class="primary wide" id="nightBtn">☾　睡不着 · 开始夜间引导</button>
+  <section><div class="section-head"><h2>今天的行动</h2><small>做得到就好</small></div><div id="actions"></div><p class="muted" id="advice"></p></section>
+  <section><div class="section-head"><h2>晨间小反馈</h2><small>完全可选</small></div><label for="energy">今天白天精神如何？</label><select id="energy"><option value="">不记录</option><option>很疲惫</option><option>一般</option><option>良好</option></select><label class="check"><input type="checkbox" id="sleepless"> 确认昨夜整夜未睡</label><button id="saveDay" class="outline">保存反馈</button><p id="dayStatus" role="status"></p></section>
+  <section class="mini"><div><h2>最近同步</h2><p id="homeSync"></p></div><button class="outline" data-go="settings">同步设置</button></section>
+</div>
+<div id="plan" class="page" hidden>
+  <div class="intro"><h1>我的改善计划</h1><p>推荐路线约六周，可重叠、延长或暂停。</p></div>
+  <section><div class="section-head"><h2 id="planPhase"></h2><span class="pill" id="planWeek"></span></div><p id="planDetail"></p><div class="track" id="phaseTrack"></div><div class="button-row"><button id="prevPhase" class="outline">上一阶段</button><button id="nextPhase" class="outline">下一阶段</button></div><p class="muted">阶段由你确认，不会因经过一周自动推进。</p></section>
+  <section><h2>总体路线图</h2><div id="roadmap"></div></section>
+  <section><h2>每周评估</h2><p class="muted">基于记录生成建议，不是疗效判定或治疗处方。</p><div id="weekly"></div><label for="difficulty">最近执行难度（可选）</label><select id="difficulty"><option value="">未选择</option><option value="easy">还可以</option><option value="hard">有点难坚持</option><option value="stress">计划让我有压力</option></select><label for="focus">我想优先解决（可选）</label><select id="focus"><option value="">暂不选择</option><option value="bed">越想睡越清醒</option><option value="mind">脑子停不下来</option><option value="late">作息偏晚</option><option value="phone">睡前手机太刺激</option></select><button id="saveReview" class="outline">更新我的建议</button><p id="reviewStatus" role="status"></p></section>
+  <section><h2>改善方向</h2><div class="goal"><span>睡眠机会</span><strong>逐步充足</strong></div><div class="goal"><span>整夜未睡</span><strong>逐步减少</strong></div><div class="goal"><span>入睡压力</span><strong>逐步降低</strong></div><p class="muted">不以固定入睡时刻、深睡比例或每日评分衡量成败。</p></section>
+  <section class="small"><h2>关于计划</h2><p>依据 CBT-I 行为和认知原则设计的自助路线，不包含自动睡眠限制，不代替专业评估。反复通宵或明显影响白天功能时，请预约睡眠医学门诊，避免疲劳驾驶。</p><a href="https://www.nhlbi.nih.gov/health/insomnia/treatment" target="_blank" rel="noopener noreferrer">NIH 失眠治疗资料</a> · <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC7853203/" target="_blank" rel="noopener noreferrer">AASM 2021 指南</a></section>
+</div>
+<div id="trend" class="page" hidden>
+  <div class="intro"><h1>睡眠趋势</h1><p>看变化，不评价每一个晚上。</p></div>
+  <div class="period" aria-label="查看范围"><button data-range="7" aria-pressed="true">7天</button><button data-range="14" aria-pressed="false">14天</button><button data-range="28" aria-pressed="false">28天</button></div>
+  <section><div id="metrics" class="metrics"></div><h2>设备估算的睡眠时长</h2><div id="chart" class="chart" role="img" aria-label="睡眠时长图"></div><div class="legend"><span><i></i> 有记录</span><span><i class="missing"></i> 缺失</span><span><i class="confirmed"></i> 确认未睡</span></div></section>
+  <section><h2>记录明细</h2><div id="report"></div><p class="muted">仅统计有效记录时长；午睡未单独分离，记录可能不完整。无记录不代表失眠。清醒与睡眠冲突的片段不计入。不计算未经确认的睡眠效率。</p></section>
+</div>
+<div id="notes" class="page" hidden>
+  <div class="intro"><h1>睡前助手</h1><p>把未完成的事情交给明天。</p></div>
+  <section><h2>思维卸载</h2><label for="noteType">记录类型</label><select id="noteType"><option>待办</option><option>灵感</option><option>担忧</option></select><textarea id="note" placeholder="输入，或者使用键盘麦克风听写…" aria-label="记录内容"></textarea><label for="nextStep">明天可以从哪里继续？（可选）</label><input id="nextStep" placeholder="一句话就好"><button id="saveNote" class="primary wide">保存并结束</button><p class="muted">只记录，不在今晚展开分析。内容保存在本机。</p></section>
+  <section><h2>留给明天的清单</h2><div id="noteList"></div></section>
+  <section><h2>睡不着怎么办</h2><p>用简短的引导减少努力入睡和睡前认知刺激。</p><button id="helperNight" class="outline">进入夜间引导</button></section>
+</div>
+<div id="settings" class="page" hidden>
+  <div class="intro"><h1>设置</h1><p>数据、同步和主动提醒。</p></div>
+  <section><h2>Apple Health 同步</h2><p id="syncStatus"></p><button id="copySync" class="outline">复制同步入口</button><button id="copyNight" class="outline">复制夜间入口</button><details><summary>现有快捷指令怎么连接？</summary><ol><li>保留已有睡眠样本查询、重复及字典，改为最近1至2天。</li><li>最后的字典转为文本 → Base64 编码（无换行）→ URL 编码。</li><li>添加文本：同步入口加编码结果（变量）。</li><li>打开 URL，确认同步成功。先手动测试，再设置个人自动化。</li></ol><p>健康数据可能要求解锁；Safari 与主屏幕网页 App 的存储可能不同。先使用模拟数据测试，勿共享带数据的链接。</p></details>
+  <label for="raw">或手动导入</label><textarea id="raw" placeholder="粘贴快捷指令的 JSON 输出"></textarea><input id="file" type="file" accept=".json,.txt,application/json,text/plain"><button id="import" class="outline">导入记录</button><p id="status" role="status"></p><label for="zone">日期时区（导入前核对）</label><select id="zone"><option value="+08:00">UTC+08:00</option><option value="+09:00">UTC+09:00</option><option value="+00:00">UTC+00:00</option></select><p class="muted">无时区数据按所选偏移解释，已导入时间戳不会重写。</p></section>
+  <section><h2>主动提醒时间</h2><p>设置你的参考时间，再在 iPhone 快捷指令中创建每天的个人自动化。此网页不能保证锁屏后台执行或主动发送系统通知。</p><div class="time-grid"><label>晨间同步<input type="time" id="morning"></label><label>降低灯光<input type="time" id="dim"></label><label>脑力活动收尾<input type="time" id="wind"></label></div><button id="saveTimes" class="outline">保存时间</button><button id="copyReminders" class="outline">复制自动化配置</button><p id="timeStatus" role="status"></p></section>
+  <section><h2>本机数据</h2><button id="backup" class="outline">导出本地备份</button><details><summary>从备份恢复</summary><p>恢复会取代当前浏览器记录，请先导出备份。</p><input type="file" id="restoreFile" accept=".json,application/json"><button id="restore" class="outline">恢复备份</button></details><button id="clear" class="danger">清除本机全部数据</button><p class="muted">无账号、无第三方 AI 接口。浏览器清理会丢失记录。语音听写和朗读由系统提供，是否联网由系统决定。</p></section>
+</div>
+<div id="night" hidden>
+  <div class="night-top"><button id="exitNight" class="subtle">← 返回</button><span>夜间引导</span></div>
+  <div class="night-symbol" aria-hidden="true">☾</div><h1>你不用现在就睡着。</h1><p class="muted">选一个最接近此刻的感受。不需要看时间。</p>
+  <div class="night-options"><button data-night="bed">躺着越来越清醒</button><button data-night="mind">脑子停不下来</button><button data-night="body">身体紧张</button><button data-night="worry">担心明天</button></div>
+  <section><p id="nightText"></p><button id="speak" class="outline">播放语音引导</button><button id="stopSpeak" class="subtle" hidden>停止播放</button><p id="speechStatus" class="muted" role="status"></p></section>
+  <button id="nightNote" class="subtle">把想法留给明天 →</button>
+  <p class="muted small">如果困意回来了，可以直接关掉页面。若离床有跌倒风险，可选择安全、舒适的方式休息。</p>
+</div>
+</main>
+<nav id="nav" aria-label="主导航">
+  <button data-tab="home" aria-current="page"><span>⌂</span>今天</button><button data-tab="plan"><span>▤</span>计划</button><button data-tab="trend"><span>▥</span>趋势</button><button data-tab="notes"><span>✦</span>助手</button><button data-tab="settings"><span>⚙</span>设置</button>
+</nav>
+<script src="core.js"></script><script src="sync.js"></script><script src="plan.js"></script><script src="app.js"></script>
+</body></html>
